@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+button,
+a,
+[role="button"],
+input[type="checkbox"],
+input[type="radio"],
+label,
+select,
+summary {
+  cursor: pointer;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Scrollbar styling - white scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f3f4f6;
+  border: 1px solid #9ca3af;
+}
+
+/* Firefox scrollbar styling */
+* {
+  scrollbar-color: white transparent;
+  scrollbar-width: thin;
+}
+
+/* Select dropdown styling */
+select {
+  background-color: white;
+  color: #0f172a;
+}
+
+select option {
+  background-color: white;
+  color: #0f172a;
+  padding: 4px 8px;
+}
+
+select option:checked {
+  background-color: #d1fae5;
+  background-image: linear-gradient(#d1fae5, #d1fae5);
+  color: #0f172a;
+}
+
+select option:hover {
+  background-color: #d1fae5;
+}

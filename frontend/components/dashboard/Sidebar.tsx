@@ -16,12 +16,14 @@ import {
   BarChart3,
   Shield,
   Compass,
+  Globe,
 } from "lucide-react";
 
 const mainMenuItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
   { icon: Map, label: "Map View", href: "/dashboard/map" },
   { icon: Compass, label: "My Destinations", href: "/dashboard/destinations" },
+  { icon: Globe, label: "Explore", href: "/dashboard/explore" },
   { icon: Heart, label: "Favorites", href: "/dashboard/favorites" },
   { icon: UserRound, label: "Profile", href: "/dashboard/profile" },
 ];
@@ -29,7 +31,6 @@ const mainMenuItems = [
 const secondaryMenuItems = [
   { icon: Plane, label: "Travel Plans", href: "/dashboard/travel-plans" },
   { icon: ImageIcon, label: "Memories", href: "/dashboard/memories" },
-  { icon: MessageCircle, label: "Community", href: "/dashboard/reviews" },
   { icon: BarChart3, label: "Statistics", href: "/dashboard/statistics" },
 ];
 

@@ -35,10 +35,12 @@ export default function DestinationDetailPage() {
   const [user, setUser] = useState<any>(null);
   const [dest, setDest] = useState<any>(null);
   const [reviews, setReviews] = useState<any[]>([]);
+  const [userReview, setUserReview] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState("");
   const [reviewForm, setReviewForm] = useState({
     rating: "5",
     review_text: "",
@@ -76,7 +78,28 @@ export default function DestinationDetailPage() {
     try {
       const res = await apiRequest(`/reviews/by-destination.php?destination_id=${id}`);
       if (res.success) {
-        setReviews(res.data.reviews || []);
+        const allReviews = res.data.reviews || [];
+        setReviews(allReviews);
+        
+        // Find current user's review
+        if (user) {
+          const currentUserReview = allReviews.find((r: any) => r.user_id === user.id);
+          if (currentUserReview) {
+            setUserReview(currentUserReview);
+            setReviewForm({
+              rating: String(currentUserReview.rating),
+              review_text: currentUserReview.review_text,
+              visited_date: currentUserReview.visited_date || new Date().toISOString().split('T')[0]
+            });
+          } else {
+            setUserReview(null);
+            setReviewForm({
+              rating: "5",
+              review_text: "",
+              visited_date: new Date().toISOString().split('T')[0]
+            });
+          }
+        }
       }
     } catch (error) {
       console.error("Error fetching reviews:", error);
@@ -88,28 +111,49 @@ export default function DestinationDetailPage() {
     if (!user || !dest) return;
 
     setSubmittingReview(true);
+    setReviewMessage("");
+    
     try {
-      const res = await apiRequest("/reviews/create.php", {
-        method: "POST",
-        body: JSON.stringify({
-          user_id: user.id,
-          destination_id: dest.id,
-          rating: parseInt(reviewForm.rating),
-          review_text: reviewForm.review_text,
-          visited_date: reviewForm.visited_date,
-        }),
-      });
-
-      if (res.success) {
-        // Refresh reviews
-        fetchReviews(dest.id);
-        setReviewForm({
-          rating: "5",
-          review_text: "",
-          visited_date: new Date().toISOString().split('T')[0]
+      if (userReview) {
+        // Update existing review
+        const res = await apiRequest("/reviews/update.php", {
+          method: "PUT",
+          body: JSON.stringify({
+            id: userReview.id,
+            user_id: user.id,
+            rating: parseInt(reviewForm.rating),
+            review_text: reviewForm.review_text,
+            visited_date: reviewForm.visited_date,
+          }),
         });
+
+        if (res.success) {
+          setReviewMessage("✅ Review updated successfully!");
+          fetchReviews(dest.id);
+          setTimeout(() => setReviewMessage(""), 3000);
+        }
+      } else {
+        // Create new review
+        const res = await apiRequest("/reviews/create.php", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: user.id,
+            destination_id: dest.id,
+            rating: parseInt(reviewForm.rating),
+            review_text: reviewForm.review_text,
+            visited_date: reviewForm.visited_date,
+          }),
+        });
+
+        if (res.success) {
+          setReviewMessage("✅ Review posted successfully!");
+          fetchReviews(dest.id);
+          setTimeout(() => setReviewMessage(""), 3000);
+        }
       }
-    } catch (error) {
+    } catch (error: any) {
+      const errorMsg = error.message || "Failed to submit review";
+      setReviewMessage(`❌ ${errorMsg}`);
       console.error("Error submitting review:", error);
     } finally {
       setSubmittingReview(false);
@@ -310,8 +354,17 @@ export default function DestinationDetailPage() {
         <div className="bg-emerald-50/50 rounded-xl p-5 ring-1 ring-emerald-100 space-y-4">
           <h3 className="text-sm font-semibold text-emerald-900 flex items-center gap-2">
             <NotebookPen className="size-4" />
-            Share your experience
+            {userReview ? "Edit your review" : "Share your experience"}
           </h3>
+          {reviewMessage && (
+            <div className={`text-sm font-medium p-3 rounded-lg ${
+              reviewMessage.includes("✅") 
+                ? "bg-emerald-100 text-emerald-700" 
+                : "bg-red-100 text-red-700"
+            }`}>
+              {reviewMessage}
+            </div>
+          )}
           <form onSubmit={handleAddReview} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -349,7 +402,7 @@ export default function DestinationDetailPage() {
               disabled={submittingReview}
               className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto"
             >
-              {submittingReview ? "Posting..." : "Post Review"}
+              {submittingReview ? "Saving..." : (userReview ? "Update Review" : "Post Review")}
             </Button>
           </form>
         </div>

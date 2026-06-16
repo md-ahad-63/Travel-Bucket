@@ -28,6 +28,9 @@ class ApiResponse {
         if ($errors) {
             $response["errors"] = $errors;
         }
+        if (self::$debug && is_array($errors)) {
+            $response["debug"] = $errors;
+        }
         echo json_encode($response);
         exit;
     }

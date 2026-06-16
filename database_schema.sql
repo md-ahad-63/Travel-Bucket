@@ -240,7 +240,7 @@ CREATE TABLE IF NOT EXISTS travel_statistics (
 -- 3. travel_plans - Trip planning
 -- 4. travel_plan_destinations - Destinations in each plan
 -- 5. reviews_ratings - Reviews and ratings for destinations
--- 6. review_comments - Comments on reviews
+-- 6. review_comments - Comments on reviews (NEWLY ADDED)
 -- 7. travel_memories - Travel memories and photos
 -- 8. categories - Destination categories
 -- 9. destination_categories - Link destinations to categories
